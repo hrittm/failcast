@@ -1,6 +1,6 @@
 # Predictive Maintenance Control Room: Project Plan
 
-ACC Carnival Project Exhibition — an end-to-end predictive maintenance simulation, explainable AI dashboard, and ESP32 hardware rig.
+FailCast — an end-to-end predictive maintenance simulation, explainable AI dashboard, and ESP32 hardware rig.
 
 ## Core Goal
 
@@ -32,7 +32,7 @@ ACC Carnival Project Exhibition — an end-to-end predictive maintenance simulat
 - **Sensors:** MPU6050 (vibration RMS, peak, crest), INA219 (motor current), and DS18B20 (temperature) streaming at 115200 baud.
 - **Shared pipeline (`hw_stream.py`):** 5-packet rolling features feeding a 4-model bundle (`hw_model.joblib`: diagnosis, IsolationForest anomaly score, 48 h failure risk, and RUL).
 
-## Exhibition Pitch & Q&A
+## Demo Pitch & Q&A
 
 ### 30-Second Pitch
 1. **Hook:** "What if a machine could tell you it's about to break, two days before it does?"
@@ -50,7 +50,7 @@ ACC Carnival Project Exhibition — an end-to-end predictive maintenance simulat
 | Why prioritize recall over accuracy? | Failures are rare compared to normal operation, and missing a breakdown is far costlier than a false alarm. |
 | What if the threshold is too sensitive? | The alert threshold and cost assumptions are adjustable live in the sidebar to trade false alarms against missed failures. |
 
-## Exhibition Checklist
+## Project Checklist
 
 - [x] Multi-machine sensor simulator with 3 failure modes (`simulate.py`)
 - [x] Machine-wise model training, RUL regression, fault diagnosis & SHAP (`train.py`)

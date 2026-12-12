@@ -1,5 +1,5 @@
 """
-Predictive Maintenance Dashboard (ACC Carnival Project Exhibition)
+Predictive Maintenance Dashboard (FailCast)
 
 Run with:  streamlit run app.py
 Needs in the same folder: simulate.py (SENSORS, FEATURES, add_features, build_dataset)

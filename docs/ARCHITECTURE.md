@@ -1,6 +1,6 @@
 # System & Hardware Architecture
 
-This document describes the implemented v2 system in `acc-project` across the fleet simulation, live hardware telemetry, ESP32 firmware, and NASA C-MAPSS validation.
+This document describes the implemented v2 system in `failcast` across the fleet simulation, live hardware telemetry, ESP32 firmware, and NASA C-MAPSS validation.
 
 ## 1. Fleet Simulation & ML Pipeline (`simulate.py`, `train.py`, `app.py`)
 

@@ -1,6 +1,6 @@
-# Predictive Maintenance Control Room (`acc-project`)
+# FailCast — Predictive Maintenance Control Room
 
-A predictive maintenance simulation, explainable AI dashboard, and ESP32 hardware rig built for the ACC Carnival Project Exhibition. It simulates multi-sensor machine telemetry across three failure modes (`bearing`, `overheat`, `electrical`), trains models for **failure prediction (48 h)**, **Remaining Useful Life (RUL)**, and **fault diagnosis**, and supports live streaming from an ESP32 sensor rig or built-in scenario simulator.
+A predictive maintenance simulation, explainable AI dashboard, and ESP32 hardware rig ([live app](https://failcast-room.streamlit.app/)). It simulates multi-sensor machine telemetry across three failure modes (`bearing`, `overheat`, `electrical`), trains models for **failure prediction (48 h)**, **Remaining Useful Life (RUL)**, and **fault diagnosis**, and supports live streaming from an ESP32 sensor rig or built-in scenario simulator.
 
 ![Predictive Maintenance Control Room](assets/landpage.png)
 
@@ -38,7 +38,7 @@ The Streamlit control room has five views:
 ├── scripts/
 │   └── plot_degradation.py    # Generates sample sensor degradation plot
 ├── docs/
-│   ├── PLAN.md                # Project plan & exhibition guide
+│   ├── PLAN.md                # Project plan & demo guide
 │   └── ARCHITECTURE.md        # System, ML, and ESP32 hardware architecture
 ├── requirements.txt           # Python dependencies
 ├── index.html                 # Static placeholder page
