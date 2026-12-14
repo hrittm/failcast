@@ -5,8 +5,13 @@ Run with:  streamlit run app.py
 Needs in the same folder: simulate.py (SENSORS, FEATURES, add_features, build_dataset)
 and model.joblib (created by train.py).
 """
+import sys
 import time
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 import joblib
 import numpy as np
@@ -15,11 +20,11 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
-from simulate import FEATURES, SENSORS, add_features, build_dataset
+from src.simulate import FEATURES, SENSORS, add_features, build_dataset
 
 st.set_page_config(page_title="Predictive Maintenance Demo", page_icon="🛠️", layout="wide")
 
-MODEL_PATH = Path(__file__).parent / "model.joblib"
+MODEL_PATH = ROOT / "models" / "model.joblib"
 FAULT_LEN = 120      # hours from fault injection to breakdown
 WARMUP = 30          # healthy readings generated before the demo starts
 VISIBLE = 120        # points shown on the live chart

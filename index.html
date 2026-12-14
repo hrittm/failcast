@@ -193,12 +193,12 @@ streamlit run app.py</code></pre>
 <h2>6. Command-line tools</h2>
 <div class="tw"><table>
 <tr><th>Command</th><th>Purpose</th></tr>
-<tr><td><code>python train.py</code></td><td>Retrains the fleet models and writes metrics and plots</td></tr>
-<tr><td><code>python hw_tools.py collect --port COM3 --label healthy --session 1 --minutes 3</code></td><td>Records labelled rig data into <code>hw_data/raw.csv</code>. Labels: healthy, unbalance, overload, loose</td></tr>
-<tr><td><code>python hw_tools.py train</code></td><td>Trains the hardware bundle and writes the confusion plot</td></tr>
-<tr><td><code>python hw_tools.py live --port COM3</code></td><td>Streams the rig through the models into <code>hw_live.csv</code>, which the dashboard reads</td></tr>
-<tr><td><code>python hw_tools.py live --port fake --scenario bearing --speed 6</code></td><td>Same stream with generated data, for testing without hardware</td></tr>
-<tr><td><code>python cmapss_validate.py</code></td><td>Runs the pipeline on NASA C-MAPSS FD001 (needs the data in <code>cmapss/</code>)</td></tr>
+<tr><td><code>python src/train.py</code></td><td>Retrains the fleet models and writes metrics and plots</td></tr>
+<tr><td><code>python src/hw_tools.py collect --port COM3 --label healthy --session 1 --minutes 3</code></td><td>Records labelled rig data into <code>hw_data/raw.csv</code>. Labels: healthy, unbalance, overload, loose</td></tr>
+<tr><td><code>python src/hw_tools.py train</code></td><td>Trains the hardware bundle and writes the confusion plot</td></tr>
+<tr><td><code>python src/hw_tools.py live --port COM3</code></td><td>Streams the rig through the models into <code>hw_live.csv</code>, which the dashboard reads</td></tr>
+<tr><td><code>python src/hw_tools.py live --port fake --scenario bearing --speed 6</code></td><td>Same stream with generated data, for testing without hardware</td></tr>
+<tr><td><code>python src/cmapss_validate.py</code></td><td>Runs the pipeline on NASA C-MAPSS FD001 (needs the data in <code>cmapss/</code>)</td></tr>
 </table></div>
 <p>Useful options: <code>--baud</code>, <code>--fast</code> (no delays, fake mode), <code>--seconds</code> (stop after N seconds). Port names look like <code>COM3</code> on Windows, <code>/dev/ttyUSB0</code> on Linux and <code>/dev/cu.usbserial-…</code> on macOS.</p>
 <div class="tip"><strong>Recording tip.</strong> Record at least four sessions per class. Remount the motor and move the weight between sessions, so the held-out test is honest.</div>
@@ -222,13 +222,13 @@ streamlit run app.py</code></pre>
 <h2>8. Troubleshooting</h2>
 <div class="tw"><table>
 <tr><th>Problem</th><th>What to try</th></tr>
-<tr><td>“Model files not found”</td><td>Run <code>python train.py</code> in the project folder.</td></tr>
+<tr><td>“Model files not found”</td><td>Run <code>python src/train.py</code> in the project folder.</td></tr>
 <tr><td>No explanations shown</td><td>Install SHAP (<code>pip install shap</code>) and restart the app.</td></tr>
-<tr><td>Model fails to load after an upgrade</td><td>Saved models need the same scikit-learn version. Install the versions in <code>requirements.txt</code> or run <code>python train.py</code>.</td></tr>
+<tr><td>Model fails to load after an upgrade</td><td>Saved models need the same scikit-learn version. Install the versions in <code>requirements.txt</code> or run <code>python src/train.py</code>.</td></tr>
 <tr><td>Serial port will not open</td><td>Check the port name, close the Arduino serial monitor, and on Linux add your user to the <code>dialout</code> group.</td></tr>
 <tr><td>Hardware feed shows as stale</td><td>No new packets for a few seconds. Check the cable and that the sensor node is printing <code>DATA,</code> lines.</td></tr>
-<tr><td>NASA section has no numbers</td><td>Download C-MAPSS into <code>cmapss/</code> and run <code>python cmapss_validate.py</code>.</td></tr>
-<tr><td>Live hardware loads slowly the first time</td><td>If <code>hw_model.joblib</code> is missing, the app trains it from synthetic sessions once.</td></tr>
+<tr><td>NASA section has no numbers</td><td>Download C-MAPSS into <code>cmapss/</code> and run <code>python src/cmapss_validate.py</code>.</td></tr>
+<tr><td>Live hardware loads slowly the first time</td><td>If <code>models/hw_model.joblib</code> is missing, the app trains it from synthetic sessions once.</td></tr>
 <tr><td>Hosted app is slow to open</td><td>Free hosting sleeps when idle. Open the link a few minutes before you need it.</td></tr>
 </table></div>
 </section>
@@ -238,13 +238,15 @@ streamlit run app.py</code></pre>
 <div class="tw"><table>
 <tr><th>File</th><th>Role</th></tr>
 <tr><td><code>app.py</code></td><td>The dashboard</td></tr>
-<tr><td><code>simulate.py</code></td><td>Sensor simulator and feature engineering</td></tr>
-<tr><td><code>train.py</code></td><td>Trains and evaluates the fleet models</td></tr>
-<tr><td><code>hw_stream.py</code></td><td>Live packet pipeline: simulator, serial reader and hardware models</td></tr>
-<tr><td><code>hw_tools.py</code></td><td>Command-line tool for the rig</td></tr>
-<tr><td><code>esp32_sensor_node.ino</code></td><td>ESP32 firmware</td></tr>
-<tr><td><code>cmapss_validate.py</code></td><td>NASA benchmark validation</td></tr>
-<tr><td><code>metrics.json</code>, <code>plots/</code></td><td>Results shown in Model lab</td></tr>
+<tr><td><code>src/simulate.py</code></td><td>Sensor simulator and feature engineering</td></tr>
+<tr><td><code>src/train.py</code></td><td>Trains and evaluates the fleet models</td></tr>
+<tr><td><code>src/hw_stream.py</code></td><td>Live packet pipeline: simulator, serial reader and hardware models</td></tr>
+<tr><td><code>src/hw_tools.py</code></td><td>Command-line tool for the rig</td></tr>
+<tr><td><code>src/cmapss_validate.py</code></td><td>NASA benchmark validation</td></tr>
+<tr><td><code>models/</code></td><td>Pre-trained model artifacts</td></tr>
+<tr><td><code>hardware/esp32_sensor_node.ino</code></td><td>ESP32 firmware</td></tr>
+<tr><td><code>reports/</code>, <code>plots/</code></td><td>Results shown in Model lab</td></tr>
+<tr><td><code>legacy/</code></td><td>v1 dashboard &amp; training fallback</td></tr>
 <tr><td><code>docs/</code></td><td>Project plan and architecture notes</td></tr>
 </table></div>
 </section>

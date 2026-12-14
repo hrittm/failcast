@@ -21,8 +21,10 @@ from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, precision_score, recall_score
 from sklearn.model_selection import GroupShuffleSplit
 
+ROOT = Path(__file__).resolve().parent.parent
+
 ap = argparse.ArgumentParser()
-ap.add_argument("--dir", default="cmapss")
+ap.add_argument("--dir", default=str(ROOT / "cmapss"))
 args = ap.parse_args()
 D = Path(args.dir)
 
@@ -89,8 +91,12 @@ if (D / "test_FD001.txt").exists() and (D / "RUL_FD001.txt").exists():
     plt.plot([0, m], [0, m], "r--")
     plt.xlabel("True RUL (cycles)"); plt.ylabel("Predicted RUL (cycles)")
     plt.title(f"NASA C-MAPSS FD001 test engines (RMSE {res['test_rmse_official']:.1f})")
-    Path("plots").mkdir(exist_ok=True)
-    plt.tight_layout(); plt.savefig("plots/cmapss_rul.png", dpi=200); plt.close()
+    plots_dir = ROOT / "plots"
+    plots_dir.mkdir(exist_ok=True)
+    plt.tight_layout(); plt.savefig(plots_dir / "cmapss_rul.png", dpi=200); plt.close()
 
-json.dump(res, open("cmapss_results.json", "w"), indent=2)
+reports_dir = ROOT / "reports"
+reports_dir.mkdir(exist_ok=True)
+with open(reports_dir / "cmapss_results.json", "w") as f:
+    json.dump(res, f, indent=2)
 print(json.dumps(res, indent=2))

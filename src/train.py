@@ -4,8 +4,13 @@ Creates: model.joblib (failure alert), model_rul.joblib (remaining useful life),
          model_diag.joblib (fault diagnosis), metrics.json, plots/*.png
 """
 import json
+import sys
 import time
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 import joblib
 import matplotlib
@@ -23,13 +28,16 @@ from sklearn.model_selection import GroupShuffleSplit
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from simulate import FEATURES, add_features, build_dataset
+from src.simulate import FEATURES, add_features, build_dataset
 
 HORIZON = 48      # "fails within 48 hours"
 RUL_CAP = 150     # RUL is capped (standard practice, also used for NASA C-MAPSS)
 DIAG_RUL = 60     # diagnosis model trained on the last 60 h before failure
-PLOTS = Path("plots")
-PLOTS.mkdir(exist_ok=True)
+PLOTS = ROOT / "plots"
+MODELS = ROOT / "models"
+REPORTS = ROOT / "reports"
+for _d in (PLOTS, MODELS, REPORTS):
+    _d.mkdir(exist_ok=True)
 
 df = add_features(build_dataset(150, 42))
 df["fail_soon"] = (df["rul"] <= HORIZON).astype(int)
@@ -62,7 +70,7 @@ for name, mdl in candidates.items():
     fitted[name] = mdl
 comp = pd.DataFrame(rows).round(3)
 print(comp.to_string(index=False))
-comp.to_csv("model_comparison.csv", index=False)
+comp.to_csv(REPORTS / "model_comparison.csv", index=False)
 metrics["comparison"] = comp.to_dict(orient="records")
 
 ax = comp.set_index("model")[["precision", "recall", "f1", "roc_auc"]].plot(
@@ -71,7 +79,7 @@ ax.legend(loc="lower right")
 plt.tight_layout(); plt.savefig(PLOTS / "model_comparison.png", dpi=200); plt.close()
 
 fail_model = fitted["Random Forest"]     # deployed: fast, explainable with SHAP
-joblib.dump(fail_model, "model.joblib", compress=3)
+joblib.dump(fail_model, MODELS / "model.joblib", compress=3)
 
 # ---------------------------------------------------------------- 2. RUL regression
 rul_model = RandomForestRegressor(n_estimators=120, min_samples_leaf=10, max_depth=18,
@@ -85,7 +93,7 @@ metrics["rul"] = dict(
     mae_last48h=float(mean_absolute_error(test["rul"][test["rul"] <= 48], pred_rul[test["rul"].values <= 48])),
 )
 print("RUL:", metrics["rul"])
-joblib.dump(rul_model, "model_rul.joblib", compress=3)
+joblib.dump(rul_model, MODELS / "model_rul.joblib", compress=3)
 
 samp = np.random.default_rng(0).choice(np.where(near)[0], size=min(3000, near.sum()), replace=False)
 plt.figure(figsize=(5, 5))
@@ -106,7 +114,7 @@ metrics["diagnosis"] = dict(accuracy=float(accuracy_score(dte["mode"], dpred)),
                             confusion=confusion_matrix(dte["mode"], dpred,
                                                        labels=diag_model.classes_).tolist())
 print("Diagnosis accuracy:", round(metrics["diagnosis"]["accuracy"], 3))
-joblib.dump(diag_model, "model_diag.joblib", compress=3)
+joblib.dump(diag_model, MODELS / "model_diag.joblib", compress=3)
 ConfusionMatrixDisplay.from_predictions(dte["mode"], dpred, cmap="Blues", normalize="true")
 plt.title("Fault diagnosis (last 60 h before failure)")
 plt.tight_layout(); plt.savefig(PLOTS / "diagnosis_confusion.png", dpi=200); plt.close()
@@ -129,5 +137,6 @@ try:
 except Exception as e:  # SHAP is optional
     print("SHAP skipped:", e)
 
-json.dump(metrics, open("metrics.json", "w"), indent=2)
-print("Done. Saved models, metrics.json and plots/")
+with open(REPORTS / "metrics.json", "w") as f:
+    json.dump(metrics, f, indent=2)
+print("Done. Saved models/, reports/metrics.json and plots/")

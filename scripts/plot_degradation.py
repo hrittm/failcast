@@ -10,7 +10,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from simulate import build_dataset
+from src.simulate import build_dataset
 
 
 def main():

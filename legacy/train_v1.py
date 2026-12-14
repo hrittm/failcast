@@ -1,4 +1,11 @@
-from simulate import build_dataset, add_features, FEATURES
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.simulate import build_dataset, add_features, FEATURES
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import GroupShuffleSplit
 from sklearn.metrics import classification_report, confusion_matrix
@@ -18,17 +25,18 @@ model.fit(X_tr, y_tr)
 pred = model.predict(X_te)
 print(classification_report(y_te, pred))
 print(confusion_matrix(y_te, pred))
-joblib.dump(model, "model.joblib")
+MODELS_DIR = ROOT / "models"
+MODELS_DIR.mkdir(exist_ok=True)
+joblib.dump(model, MODELS_DIR / "model.joblib")
 
 
-from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 from sklearn.metrics import ConfusionMatrixDisplay
 
-ASSETS_DIR = Path(__file__).parent / "assets"
+ASSETS_DIR = ROOT / "assets"
 ASSETS_DIR.mkdir(exist_ok=True)
 
 # Feature importance (top 10)

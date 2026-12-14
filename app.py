@@ -18,12 +18,13 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
-import hw_stream
-from simulate import FEATURES, SENSORS, add_features, build_dataset
+from src import hw_stream
+from src.simulate import FEATURES, SENSORS, add_features, build_dataset
 
 st.set_page_config(page_title="Predictive Maintenance Control Room", page_icon="🛠️", layout="wide")
 
 BASE = Path(__file__).parent
+MODELS = BASE / "models"
 N_MACHINES = 12
 FAULT_RANGE = (90, 150)   # hours from fault start to breakdown (random per machine)
 WARMUP = 30
@@ -68,9 +69,9 @@ def hw_pretty(col):
 @st.cache_resource
 def load_models():
     try:
-        fail = joblib.load(BASE / "model.joblib")
-        rul = joblib.load(BASE / "model_rul.joblib")
-        diag = joblib.load(BASE / "model_diag.joblib")
+        fail = joblib.load(MODELS / "model.joblib")
+        rul = joblib.load(MODELS / "model_rul.joblib")
+        diag = joblib.load(MODELS / "model_diag.joblib")
     except FileNotFoundError:
         return None
     for m in (fail, rul, diag):
@@ -80,7 +81,7 @@ def load_models():
 
 models = load_models()
 if models is None:
-    st.error("Model files not found. Run `python train.py` in this folder first.")
+    st.error("Model files not found. Run `python src/train.py` in this folder first.")
     st.stop()
 fail_model, rul_model, diag_model = models
 
@@ -97,7 +98,7 @@ def get_explainer():
 @st.cache_resource
 def load_hw_bundle():
     """The committed hardware model; trained from synthetic sessions if it is missing."""
-    return hw_stream.ensure_model(BASE / hw_stream.MODEL_NAME)
+    return hw_stream.ensure_model(MODELS / hw_stream.MODEL_NAME)
 
 
 @st.cache_resource
@@ -664,7 +665,7 @@ elif view == "Machine detail":
 elif view == "Model lab":
     st.subheader("How good are the models?")
     st.caption("All results are on held-out machines (split by machine, never by row).")
-    met = load_json("metrics.json")
+    met = load_json("reports/metrics.json")
     if met:
         c1, c2 = st.columns(2)
         with c1:
@@ -686,10 +687,10 @@ elif view == "Model lab":
             st.markdown("**4. Explainability: what drives the alert**")
             show_png("plots/shap_summary.png")
     else:
-        st.info("Run `python train.py` to generate the results shown here.")
+        st.info("Run `python src/train.py` to generate the results shown here.")
 
     st.markdown("**5. Validation on NASA C-MAPSS turbofan data**")
-    cm = load_json("cmapss_results.json")
+    cm = load_json("reports/cmapss_results.json")
     if cm:
         a, b, c = st.columns(3)
         a.metric("Engines used for training", cm["engines_train"])
@@ -701,7 +702,7 @@ elif view == "Model lab":
             c.metric("Official test engines", cm["test_engines"])
         show_png("plots/cmapss_rul.png", width=380)
     else:
-        st.info("Download NASA C-MAPSS and run `python cmapss_validate.py` to show real-data validation here.")
+        st.info("Download NASA C-MAPSS and run `python src/cmapss_validate.py` to show real-data validation here.")
 
     if (BASE / "plots/hw_confusion.png").exists():
         st.markdown("**6. Real hardware fault diagnosis (held-out recording sessions)**")
@@ -749,7 +750,7 @@ elif view == "Live hardware":
     st.subheader("Live hardware: ESP32 + MPU6050 + INA219 + DS18B20")
     live_path = BASE / hw_stream.LIVE_NAME
     bundle = load_hw_bundle()
-    stream = hw_stream.stream_for(live_path, BASE / hw_stream.MODEL_NAME)
+    stream = hw_stream.stream_for(live_path, MODELS / hw_stream.MODEL_NAME)
     running = stream.alive
     source_now = stream.info.get("source")
 

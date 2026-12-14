@@ -15,22 +15,27 @@ so the dashboard shows identical numbers from either source.
 """
 import argparse
 import csv
+import sys
 import time
 from collections import deque
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 import numpy as np
 import pandas as pd
 
-import hw_stream
+from src import hw_stream
 
 FEATS = hw_stream.FEATS
 ROLL = hw_stream.ROLL
 LABELS = hw_stream.LABELS
-DATA_DIR = Path("hw_data")
+DATA_DIR = ROOT / "hw_data"
 RAW = DATA_DIR / "raw.csv"
-MODEL = Path(hw_stream.MODEL_NAME)
-LIVE = Path(hw_stream.LIVE_NAME)
+MODEL = ROOT / "models" / hw_stream.MODEL_NAME
+LIVE = ROOT / hw_stream.LIVE_NAME
 
 # Old --label names map to the matching simulator preset.
 LABEL_SCENARIO = {"healthy": "normal", "unbalance": "bearing", "overload": "overheat", "loose": "loose"}
@@ -105,11 +110,12 @@ def cmd_train(a):
             matplotlib.use("Agg")
             import matplotlib.pyplot as plt
             from sklearn.metrics import ConfusionMatrixDisplay
-            Path("plots").mkdir(exist_ok=True)
+            plots_dir = ROOT / "plots"
+            plots_dir.mkdir(exist_ok=True)
             ConfusionMatrixDisplay.from_predictions(y_true, y_pred, cmap="Blues", normalize="true")
             plt.title("Hardware fault diagnosis (" + ("held-out recorded sessions)" if real else "held-out synthetic sessions)"))
             plt.tight_layout()
-            plt.savefig("plots/hw_confusion.png", dpi=200)
+            plt.savefig(plots_dir / "hw_confusion.png", dpi=200)
             plt.close()
             print("Saved plots/hw_confusion.png")
         except Exception as exc:                      # plotting is optional
